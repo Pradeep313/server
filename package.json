@@ -1,0 +1,23 @@
+{
+  "name": "zbproxy-nodejs",
+  "version": "3.1.0",
+  "description": "Node.js port of ZBProxy — high performance TCP & Minecraft/Hypixel reverse proxy ready for Pterodactyl",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "zbproxy",
+    "minecraft",
+    "hypixel",
+    "proxy",
+    "pterodactyl",
+    "tcp-relay"
+  ],
+  "license": "GPL-3.0"
+}

@@ -1,0 +1,61 @@
+{
+    "Log": {
+        "Level": "debug"
+    },
+    "Services": [
+        {
+            "Name": "Hypixel-in",
+            "Listen": 24719,
+            "IPAccess": {
+                "Mode": ""
+            },
+            "Outbound": {}
+        }
+    ],
+    "Router": {
+        "DefaultOutbound": "RESET",
+        "Rules": [
+            {
+                "Type": "always",
+                "Rewrite": {},
+                "Sniff": "minecraft"
+            },
+            {
+                "Type": "ServiceName",
+                "Parameter": "Hypixel-in",
+                "Rewrite": {
+                    "Minecraft": {
+                        "Hostname": "mc.hypixel.net",
+                        "Port": 25565
+                    }
+                },
+                "Outbound": "Hypixel-out"
+            }
+        ]
+    },
+    "Outbounds": [
+        {
+            "Name": "Hypixel-out",
+            "TargetAddress": "mc.hypixel.net",
+            "TargetPort": 25565,
+            "Minecraft": {
+                "OnlineCount": {
+                    "Max": 2026,
+                    "Online": -1,
+                    "EnableMaxLimit": false
+                },
+                "HostnameAccess": {
+                    "Mode": ""
+                },
+                "NameAccess": {
+                    "Mode": ""
+                },
+                "PingMode": "",
+                "MotdFavicon": "data:image/png;base64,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",
+                "MotdDescription": "       §6✦ §a§lHYPIXEL NETWORK §8[§c1.8 §7- §c26.1§8] §6✦§r\n   §3§lSM SKULL MASKER §8• §d§lGloK PROXY §7(§bPUNE§7)§r"
+            },
+            "ProxyOptions": {}
+        }
+    ],
+    "Lists": {}
+}
