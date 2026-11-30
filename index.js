@@ -21,8 +21,29 @@ function printBanner() {
   console.log(colorize(COLORS.fgHiBlack, `Runtime Information: ${RUNTIME_INFO}`));
 }
 
+// Public IP nikalne ka function
+async function getPublicIP() {
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+    
+    const response = await fetch("https://api.ipify.org?format=json", {
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    
+    const data = await response.json();
+    return data.ip;
+  } catch (error) {
+    return "Unavailable";
+  }
+}
+
 async function main() {
   printBanner();
+
+  const publicIp = await getPublicIP();
+  console.log(colorize(COLORS.fgHiCyan || COLORS.fgHiGreen, `Server Public IP: ${publicIp}`));
 
   const configPath = process.env.ZBPROXY_CONFIG || "ZBProxy.json";
   const instance = new ZBProxyInstance({
@@ -53,13 +74,16 @@ async function main() {
       input: process.stdin,
       terminal: false,
     });
-    rl.on("line", (line) => {
+    rl.on("line", async (line) => {
       const cmd = line.trim().toLowerCase();
       if (!cmd) return;
       if (cmd === "reload") {
         instance.reload();
       } else if (cmd === "stop" || cmd === "exit" || cmd === "end") {
         shutdown("console");
+      } else if (cmd === "ip") {
+        const currentIp = await getPublicIP();
+        instance.logger.info(`Server Public IP: ${currentIp}`);
       } else if (cmd === "status") {
         const services = [...instance.serviceMap.keys()].join(", ") || "none";
         const outbounds = [...instance.outboundMap.entries()]
@@ -69,7 +93,7 @@ async function main() {
           .join(", ");
         instance.logger.info(`Status | Services: [${services}] | Outbounds: [${outbounds}]`);
       } else {
-        instance.logger.info("Available console commands: status, reload, stop");
+        instance.logger.info("Available console commands: status, ip, reload, stop");
       }
     });
   }
